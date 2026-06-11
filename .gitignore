@@ -1,0 +1,9 @@
+# 有償版コンテンツはGitHubに含めない(BOOTH配布のみ)
+paid/
+
+# 検証環境の運用スクリプト(製品ではない)
+demo/verify-env/
+
+# OS/エディタ
+.DS_Store
+Thumbs.db

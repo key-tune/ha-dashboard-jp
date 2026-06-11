@@ -1,0 +1,190 @@
+# デモ用設定 — 実機(Nature Remo/SwitchBot)なしでテンプレUIを確認するためのダミーエンティティ
+# 検証用HAの /config/packages/demo.yaml に置く(packages前提)。
+# テンプレが参照する全エンティティを input_* + template で偽装している。
+# 注: light/switch/cover/lock の旧 `platform: template` 形式は現行HAで廃止済み。
+#     すべてモダンな `template:` キー配下で定義する。
+
+person:
+  - name: Owner
+    id: owner
+    device_trackers: []
+
+input_boolean:
+  living_main_power:
+    name: リビング主照明(電源)
+  living_floor_power:
+    name: フロアランプ(電源)
+  living_tv_power:
+    name: テレビ(電源)
+  living_aircon_power:
+    name: リビングエアコン(電源)
+  bedroom_aircon_power:
+    name: 寝室エアコン(電源)
+  living_curtain_open:
+    name: カーテン(開)
+  entrance_door_open:
+    name: 玄関ドア(開)
+  living_motion_on:
+    name: リビング人感(検知)
+
+input_number:
+  living_temp:
+    name: リビング温度
+    min: 0
+    max: 40
+    step: 0.1
+    initial: 24.5
+    unit_of_measurement: "°C"
+  living_hum:
+    name: リビング湿度
+    min: 0
+    max: 100
+    step: 1
+    initial: 52
+    unit_of_measurement: "%"
+  bedroom_temp:
+    name: 寝室温度
+    min: 0
+    max: 40
+    step: 0.1
+    initial: 23.1
+    unit_of_measurement: "°C"
+  home_power_w:
+    name: 消費電力
+    min: 0
+    max: 6000
+    step: 10
+    initial: 420
+    unit_of_measurement: "W"
+
+template:
+  - sensor:
+      - name: living_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        state: "{{ states('input_number.living_temp') }}"
+      - name: living_humidity
+        unit_of_measurement: "%"
+        device_class: humidity
+        state_class: measurement
+        state: "{{ states('input_number.living_hum') }}"
+      - name: bedroom_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        state: "{{ states('input_number.bedroom_temp') }}"
+      - name: home_power
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        state: "{{ states('input_number.home_power_w') }}"
+  - binary_sensor:
+      - name: entrance_door
+        device_class: door
+        state: "{{ is_state('input_boolean.entrance_door_open', 'on') }}"
+      - name: living_motion
+        device_class: motion
+        state: "{{ is_state('input_boolean.living_motion_on', 'on') }}"
+  - light:
+      - name: living_main
+        state: "{{ is_state('input_boolean.living_main_power', 'on') }}"
+        turn_on:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.living_main_power
+        turn_off:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.living_main_power
+      - name: living_floor
+        state: "{{ is_state('input_boolean.living_floor_power', 'on') }}"
+        turn_on:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.living_floor_power
+        turn_off:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.living_floor_power
+  - switch:
+      - name: living_tv
+        state: "{{ is_state('input_boolean.living_tv_power', 'on') }}"
+        turn_on:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.living_tv_power
+        turn_off:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.living_tv_power
+      - name: living_aircon_heater
+        state: "{{ is_state('input_boolean.living_aircon_power', 'on') }}"
+        turn_on:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.living_aircon_power
+        turn_off:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.living_aircon_power
+      - name: bedroom_aircon_heater
+        state: "{{ is_state('input_boolean.bedroom_aircon_power', 'on') }}"
+        turn_on:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.bedroom_aircon_power
+        turn_off:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.bedroom_aircon_power
+  - cover:
+      - name: living_curtain
+        state: "{{ 'open' if is_state('input_boolean.living_curtain_open', 'on') else 'closed' }}"
+        open_cover:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.living_curtain_open
+        close_cover:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.living_curtain_open
+  - lock:
+      - name: entrance
+        state: "{{ is_state('input_boolean.entrance_door_open', 'off') }}"
+        lock:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.entrance_door_open
+        unlock:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.entrance_door_open
+
+climate:
+  - platform: generic_thermostat
+    name: living_aircon
+    heater: switch.living_aircon_heater
+    target_sensor: sensor.living_temperature
+    min_temp: 16
+    max_temp: 30
+    target_temp: 24
+  - platform: generic_thermostat
+    name: bedroom_aircon
+    heater: switch.bedroom_aircon_heater
+    target_sensor: sensor.bedroom_temperature
+    min_temp: 16
+    max_temp: 30
+    target_temp: 23
+
+script:
+  all_off:
+    alias: 全部消す
+    icon: mdi:power
+    sequence:
+      - action: light.turn_off
+        target:
+          entity_id: all
+      - action: switch.turn_off
+        target:
+          entity_id: switch.living_tv

@@ -1,0 +1,40 @@
+# 和ホームUI — 日本の家のための Home Assistant ダッシュボード
+
+Nature Remo / SwitchBot が動いている「日本の家」を前提に設計した、スマホ向け Home Assistant ダッシュボードテンプレートです。コピペと置換だけで動くことを目標にしています。
+
+> ブランド名は仮称。正式名称決定後に置換する。
+
+## 特徴
+
+- **日本のデバイス前提**: Nature Remo(エアコン/テレビ/照明のIR)、SwitchBot(ボット/カーテン/ロック/温湿度計)のエンティティ命名を前提にした対応表つき
+- **スマホ最適化**: 片手操作前提の5画面構成(ホーム / リビング / 空調 / セキュリティ / エネルギー)
+- **モダンなUI**: HA標準の Sections ビュー + [Mushroom Cards](https://github.com/piitaya/lovelace-mushroom)
+- **日本語ドキュメント**: 導入手順・エンティティ対応表・つまずきポイント込み
+
+## 構成
+
+```
+dashboards/
+  mobile.yaml          # スマホ用ダッシュボード(5ビュー)
+docs/
+  setup-jp.md          # 導入手順(HACS / Mushroom / テンプレ適用)
+  entity-mapping.md    # Nature Remo / SwitchBot エンティティ対応表
+demo/
+  configuration.yaml   # 実機なしでUIを確認できるデモ用エンティティ定義
+```
+
+## 必要なもの
+
+- Home Assistant 2024.3 以降(Sections ビュー対応)
+- [HACS](https://hacs.xyz/) + Mushroom Cards
+- Nature Remo / SwitchBot のHA統合(詳細は `docs/entity-mapping.md`)
+
+## クイックスタート
+
+1. `docs/setup-jp.md` の手順で HACS と Mushroom を導入
+2. `dashboards/mobile.yaml` を新規ダッシュボード(YAMLモード)として貼り付け
+3. `docs/entity-mapping.md` の表に従い、エンティティIDを自宅のものに置換
+
+## ライセンス
+
+MIT License(無料版)。有償完全版(タブレットレイアウト・テーマ・自動化集つき)は準備中。
