@@ -48,7 +48,7 @@ demo/
 
 ![壁掛けパネル(有償版)](docs/images/tablet-paid.png)
 
-<!-- BOOTH出品後にURLを差し込む -->
+**→ [完全版キットをBOOTHで見る(¥3,500)](https://wahome-ui.booth.pm/items/8503340)**
 
 ## ライセンス
 
