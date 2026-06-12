@@ -31,6 +31,11 @@ demo/
 - [HACS](https://hacs.xyz/) + Mushroom Cards
 - Nature Remo / SwitchBot のHA統合(詳細は `docs/entity-mapping.md`)
 
+## 解説記事
+
+導入の背景と全体手順はZennの記事にまとめています:
+[Nature Remo × Home Assistantで「脱クラウド頼みのスマートホーム」を作る(2026年版)](https://zenn.dev/keytune/articles/ha-dashboard-jp-2026)
+
 ## クイックスタート
 
 1. `docs/setup-jp.md` の手順で HACS と Mushroom を導入
